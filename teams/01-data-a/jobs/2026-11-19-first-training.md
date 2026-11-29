@@ -79,6 +79,80 @@ at the sizing gate; the existing 720-minute limit still applies. If the combined
 run cannot fit that limit and the host budget, return the request for resizing
 before starting production.
 
+### Validation runtime and storage allowance (post-merge follow-up)
+
+Budget the **incremental heldout-to-validation shard stage**, including its
+verification/reconciliation allowance, explicitly. Use one writer (the generated
+job's default), fraction 1.0, and tokens including EOS. Initial planning values:
+
+- **100,000 tokens/s**, **4 s per held-out part** for writer startup, **60 s**
+  fixed verification/reconciliation overhead, and a **2x time reserve**.
+- Payload **4 bytes/token**, index **8 bytes/document**, document metadata/report
+  allowance **1,024 bytes/document**, and **66,560 bytes/shard** (1,024-byte
+  payload header plus 64 KiB for sidecars/index headers), with **25% storage
+  headroom** and a minimum **128 MiB** incremental output reservation.
+
+These are planning assumptions, not a measured validation throughput or a hard
+upper bound. The historical p1536 train rehearsal wrote 1,132,509,915 tokens in
+1,725 s (about 656,527 tokens/s on its pod); the 100k allowance is deliberately
+lower. The current writer documents roughly 4 s startup per part. Neither
+reference establishes production-host performance; the small B4 smoke was a
+format check, not a throughput benchmark. See the
+[rehearsal](logs/2026-11-19-first-training-rehearsal-38packs/README.md#memory-disk-and-throughput)
+and [writer](../shards/run_shards.py).
+
+For estimated eligible validation tokens `T`, documents `D`, held-out input
+parts `P` (including empty parts), and shards `S`, calculate:
+
+```text
+validation_minutes = 2 * (T / 100000 + 4 * P + 60) / 60
+validation_output_bytes = 1.25 * (4*T + 8*D + 1024*D + 66560*S)
+reserve at least max(128 MiB, ceil(validation_output_bytes / MiB) MiB)
+```
+
+Estimate rollover per part, not just `ceil(total tokens / shard limit)`:
+each nonempty part starts at a new shard number. Bound `S` using per-part token
+estimates, or use `P + ceil(2*T / 67108864)` as a conservative packing allowance for
+the default limit: indivisible documents can leave unused space in each shard.
+
+| Planning scenario (not production counts) | Tokens / docs / parts / shards | Added minutes | Reserved output |
+|---|---|---:|---:|
+| B4 sample-size illustration | 2,974,658 / 3,266 / 38 / 38 | 8.06 | 128 MiB |
+| 100M-token illustration | 100,000,000 / 100,000 / 33 / 36 | 39.73 | 603 MiB |
+| 1B-token illustration | 1,000,000,000 / 1,000,000 / 33 / 63 | 339.73 | 6,004 MiB |
+
+The [machine-readable budget](logs/2026-11-28-corpus-v1-followup/validation_budget.json)
+records the inputs and arithmetic. These reservations cover new validation
+artifacts only, not raw/clean/dedup/F2 Parquets, train shards, model files,
+MinHash work, retained old runs, or a second delivery/mirror copy. Add those
+separately; if two copies of validation are retained, reserve twice its output.
+Large per-document reports or slower verification can exceed these allowances.
+
+**Before execution:** fill the [execution handoff](2026-11-19-first-training/execution_handoff.md)
+with actual staged held-out rows/parts, per-pack p1536 token estimates and their
+measurement basis, rollover estimates, all remaining-stage times and measured
+free disk. Replace these allowances if a representative p1536 pilot on the
+production host is slower or metadata is larger. Include validation exactly
+once in `remaining stages`; its 2x reserve is already inside the term above.
+Require `elapsed + projected overlap + remaining stages + overall margin <=
+720 min` and sufficient free disk for **all** retained outputs/scratch at peak.
+Unknown staged counts, an unconfirmed execution revision, or either exceeded
+budget means **hold and return for sizing/confirmation**, not assume the sample
+reservation covers the corpus.
+
+### Revalidation on the merged checkout
+
+The follow-up checked `aaa711b9e953869c68bce7cf062470a3bf490f37`, which contains
+both merged #952 (`3a11aa4b`) and #973 (`00172bb9`): **259 targeted tests passed,
+no skips**, in 235.60 s. The generated-policy synthetic smoke passed **63/63
+checks**, including real raw-ledger, shard verification and reconciliation;
+fresh synthetic 33/38-pack bundles generated both splits and all three configs.
+This closes the missing local post-merge integration evidence. No production
+inputs, frozen-p1536 execution, real upstream clean/dedup/F2 run or TSAI staged
+revision confirmation is claimed. Evidence, code/artifact hashes and remaining
+handoff fields are in
+[the follow-up record](logs/2026-11-28-corpus-v1-followup/README.md).
+
 Local amendment validation (28 Nov): **48 job tests passed, one integration test
 skipped** on the branch without #952; **259 tests passed** in a prospective
 combined checkout with #952 at `8bcbc0f2`. Synthetic bundles were regenerated for
@@ -87,7 +161,10 @@ checks**, including inventory, real shard-file verification and reconciliation.
 It uses synthetic adopted upstream stages, fake F2 and the cached G6 baseline
 tokenizer in test mode; it is not a production p1536 run. See
 [`logs/2026-11-28-corpus-v1-validation-policy/`](logs/2026-11-28-corpus-v1-validation-policy/)
-for logs and metadata-only evidence. Revalidate after #952 merges before production.
+for logs and metadata-only evidence from before #952 merged.
+
+The prospective checks above remain historical; the merged-checkout follow-up
+is recorded immediately above them. Repeat validation if execution code changes.
 
 ## Historical cleaner validation: full rerun after merged #88
 

@@ -8,8 +8,12 @@ are a reference, not the production part count.
 TSAI's 28 Nov ruling on #952 requires **train and validation shards in the same
 job**, from the same final data state: `stages.shards.split: all` and
 `validation_fraction: 1.0`. Raw `heldout/` parts become `validation` shards;
-G9 chooses its evaluation slice later. Merge #952 before this job-owner update
-and production execution. The current scope hash includes this split policy.
+G9 chooses its evaluation slice later. #952 and #973 are merged. The current
+scope hash includes this split policy. Before execution, complete the
+[staged-revision handoff](execution_handoff.md) and the
+[numeric runtime/storage gate](../2026-11-19-first-training.md#validation-runtime-and-storage-allowance-post-merge-follow-up).
+TSAI's confirmation remains pending; a merged amendment does not update a
+previously staged or running job.
 
 Use the recorded subsets: MegaMath is `megamath-web`; code retains per-file
 licensing and attribution; notebook, Stack Exchange and Nemotron configs must
@@ -152,6 +156,9 @@ python -m pytest -q teams/01-data-a/jobs/2026-11-19-first-training/tests
 
 The synthetic train/validation integration test requires #952; it skips with an
 explicit dependency reason on a checkout without validation-shard support.
-Run it after rebasing onto merged #952 before production. It uses adopted
+The [merged-checkout follow-up](../logs/2026-11-28-corpus-v1-followup/README.md)
+passed all 259 targeted tests with no skips, including this test. It uses adopted
 synthetic upstream stages, the existing fake F2, and the real raw ledger,
 shard writer/verifier and reconciliation with the generated job shard settings.
+This is local integration evidence, not a production run. Regenerate production
+bundles from TSAI's actual staged inputs only after the handoff is confirmed.

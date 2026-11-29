@@ -1,0 +1,74 @@
+{
+  "tested_commit": "aaa711b9e953869c68bce7cf062470a3bf490f37",
+  "tested_tree": "cdf83a6b4f25309a3baa8130a3ca4caf27ab3a6d",
+  "merged_ancestors": {
+    "952": "3a11aa4bf99d530efd84b0a7cb2c96cda6738bfc",
+    "973": "00172bb92912af107ba1200ab7d8b1c780d7b2ed"
+  },
+  "production_run": false,
+  "tsai_staged_revision_confirmation": "pending; not requested or received by this local follow-up",
+  "environment": {
+    "python": "3.12.12",
+    "platform": "Linux",
+    "pyarrow": "23.0.1"
+  },
+  "tests": {
+    "passed": 259,
+    "skipped": 0,
+    "seconds": 235.6,
+    "log_sha256": "bae60212a4efb86111b012278a8b5e6cf1fc87336e700da6f2ef265043d82b85"
+  },
+  "synthetic_bundles": {
+    "33": {
+      "packs": 33,
+      "parts": 66,
+      "raw_rows": 99,
+      "scope_sha256": "1e23375b6b84ac84ffff05bf017e735ea7877b4761d301ad131c75e46385adfb",
+      "artifacts": {
+        "input_manifest.json": "4fdec302ec364135ff4decce9f809bcfe55ff6aa1db55a053cdd08397580fee4",
+        "expected_inventory.json": "bf80f6194bcb441a7f09ffe4cf2eeeb7afdc15a67c7f161e004be6bbc510dcc2",
+        "pack_metadata.json": "dfc183311b20e63641ac3847c547169029c7d14e18e22bc8bb341155ff027168",
+        "run.json": "01f1d381be833fcd08de31e5f5766e37e87909018474aa64fcdd491a4ed9648d",
+        "run_clean.json": "5d49274edbac37ec3c38fc23ef533ba24eb0279263ca7f5d3db52febcfef9de5",
+        "run_production.json": "22d97c48a5b5967f30955a90fa9a3824ce85046f31c41090375efdd91483101d"
+      }
+    },
+    "38": {
+      "packs": 38,
+      "parts": 76,
+      "raw_rows": 114,
+      "scope_sha256": "1e23375b6b84ac84ffff05bf017e735ea7877b4761d301ad131c75e46385adfb",
+      "artifacts": {
+        "input_manifest.json": "f767afb2a0252adbd8782b826dd728679fe5c0a8a1ec45c3bf383914c2dbb5b6",
+        "expected_inventory.json": "f3f5fc095d0e8a000d83e0d7a5fa50032d5044e23fdf633efe5b4f78c317437c",
+        "pack_metadata.json": "0fef5b82fe096ba59263b8536d764506267046114106ddd80e751805a1a84bde",
+        "run.json": "b9ac0c7c05a00702de37446070378839eecca3ae6301f3fd04b9566acb61ce1d",
+        "run_clean.json": "cebcc03d345fc0c4190dd644996bf191925f939b56aa8246d02aa23ab6f24001",
+        "run_production.json": "4ec2d022c0ea51678e9fe3ffd70ad38326ec3a8849f1a0b568978141f632413d"
+      }
+    }
+  },
+  "synthetic_smoke": {
+    "checks_passed": 63,
+    "inventory_ok": true,
+    "part_statuses": {
+      "heldout/en-fineweb-edu/part-00000.parquet": "written",
+      "heldout/en-fineweb-edu/part-00001.parquet": "all_left_out",
+      "heldout/en-fineweb-edu/part-00002.parquet": "empty",
+      "train/en-fineweb-edu/part-00000.parquet": "written"
+    },
+    "reconciliation_ok": true,
+    "kept": 3,
+    "in_shard": 2,
+    "left_out_empty": 1,
+    "manifest_sha256": "bc27240df074ee551d41f243599f8651d9f04eb176b8edf40d66e52ac88efd4f",
+    "tokenizer": "cached G6 baseline in test mode; adopted synthetic upstream; fake F2; real ledger/shards/verification/reconciliation"
+  },
+  "code_sha256": {
+    "teams/01-data-a/jobs/2026-11-19-first-training/build_inventory.py": "c0ad95e6bc09f95be0a4d9e4c42f13e2e013943835d061cb31ba75cffe218589",
+    "teams/01-data-a/jobs/2026-11-19-first-training/prepare_run.py": "11108e5272deb97a570cd1aa25fb49f60509091a00efa14794227908973d1d32",
+    "teams/01-data-a/shards/run_shards.py": "13ab22447a597b18acfb9f5b4ea2c2201bf87519b3a390dde368b4f750454bd3",
+    "teams/01-data-a/shards/shard_writer.py": "5bb72cec14521c42e3a8b305ec475e0decd1f5c1cd8d6bf50fa41ea627427d66",
+    "teams/01-data-a/pipeline/run_pipeline.py": "ffa3e8882884d703333bbd63a45faf610273fb02e347c323ae8f283317d02e97"
+  }
+}
